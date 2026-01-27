@@ -1,0 +1,35 @@
+{
+  "name": "FranciseOpsCopilot",
+  "version": "1.0.0",
+  "description": "Franchise Ops Copilot is a production-style AI platform built to modernize franchise operations by replacing fragmented dashboards and manual workflows with a single system that scores performance, flags risks, and recommends actions automatically. Franchise brands generate huge amounts of operational data every day, but turning that data into decisions often requires manual analysis across multiple tools. This project aims to solve that problem by building an end-to-end workflow: data ingestion → normalization → KPI computation → health scoring → AI-generated action plans.",
+  "main": "Next.js",
+  "dependencies": {
+    "next": "^16.1.4",
+    "pg": "^8.17.2",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "25.0.10",
+    "@types/react": "19.2.9",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rtsui335/FranciseOpsCopilot.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rtsui335/FranciseOpsCopilot/issues"
+  },
+  "homepage": "https://github.com/rtsui335/FranciseOpsCopilot#readme"
+}
