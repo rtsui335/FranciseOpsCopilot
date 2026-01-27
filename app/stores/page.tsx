@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 type Store = {
   id: string;
   name: string;
@@ -5,9 +7,20 @@ type Store = {
   created_at: string;
 };
 
+async function baseURL() {
+  const h = headers();
+  const host = (await h).get("host");
+  const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
+  return `${protocol}://${host}`;
+}
+
 export default async function StoresPage() {
-  const res = await fetch("http://localhost:3000/api/stores", {
+  /*const res = await fetch("http://localhost:3000/api/stores", {
     cache: "no-store",
+  });*/
+
+  const res = await fetch(`${await baseURL()}/api/stores`, { 
+    cache: "no-store" 
   });
 
   if (!res.ok) {

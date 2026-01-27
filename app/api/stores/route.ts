@@ -14,6 +14,7 @@ export async function GET() {
   }
 }
 
+/*this file takes the imported json file request from the pool and exports it to the return NextResponse json. The code is wrapped in try and catch which the catch will return a error if the json request gives an error message*/
 
 //wrote this because I was having trouble connecting to the database and wanted to verify the env var was being read correctly
 //console.log("Database URL:", process.env.DATABASE_URL);
