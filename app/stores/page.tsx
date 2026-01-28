@@ -45,3 +45,5 @@ export default async function StoresPage() {
     </div>
   );
 }
+
+//goal of this should be clicking on stores should take you to store/id page

@@ -12,10 +12,10 @@ export function getPool() {
     connectionString: dbUrl,
     ssl: {
       rejectUnauthorized: false,  
-      requestCert: false,
     },
   });
 
   return pool;
+
 }
 

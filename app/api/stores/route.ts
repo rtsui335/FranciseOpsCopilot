@@ -1,7 +1,7 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
-import { getPool } from "../../../src/lib/db";
+import { getPool } from "@lib/db";
 
 export async function GET() {
   try {
