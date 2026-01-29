@@ -1,0 +1,245 @@
+/* app/stores/[id]/Dashboard.module.css */
+
+.page {
+    padding: 24px;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    color: rgba(255,255,255,0.92);
+    
+
+    background:
+        radial-gradient(900px 520px at 18% 10%, rgba(59,130,246,0.35), transparent 60%),
+        radial-gradient(820px 520px at 85% 18%, rgba(168,85,247,0.30), transparent 58%),
+        radial-gradient(900px 680px at 50% 92%, rgba(16,185,129,0.18), transparent 60%),
+
+        #0b1020;
+        min-height: 100vh;  
+    }
+  
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  
+  .title {
+    margin: 6px 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  
+  .sub {
+    color: #64748b;
+    font-size: 13px;
+  }
+  
+  .headerRight {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  /* Layout grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+  }
+  
+  @media (max-width: 980px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card,
+  .panel,
+  .chartCard {
+    border-radius: 14px;
+    padding: 14px;
+
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+
+    box-shadow: 0 12px 30px rgba(0,0,0,0.30);
+    backdrop-filter: blur(10px);
+  }
+  
+  /* KPI cards */
+  .cards {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  
+  @media (max-width: 980px) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+    background: #fff;
+  }
+  
+  .cardLabel {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+  
+  .cardValue {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: rgba(255,255,255,0.92);
+  }
+  
+  .cardHint {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  
+  /* Panels */
+  .panel,
+  .chartCard {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+    background: #fff;
+  }
+  
+  .sectionTitle {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  
+  .muted {
+    color: rgba(255,255,255,0.88);
+    font-size: 13px;
+  }
+  
+  .chartArea {
+    height: 220px;
+  }
+  
+  /* Gauge */
+  .gaugeWrap {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .gauge {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .gaugeBg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 10;
+  }
+  
+  .gaugeFg {
+    fill: none;
+    stroke: #0f172a;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 60px 60px;
+  }
+  
+  .gaugeValue {
+    font-size: 22px;
+    font-weight: 800;
+    fill: #0f172a;
+  }
+  
+  .gaugeLabel {
+    font-size: 10px;
+    fill: #64748b;
+    letter-spacing: 0.04em;
+  }
+  
+  /* Alerts */
+  .alertList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  
+  .alertItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.18);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 13px;
+  }
+  
+  .alertDot {
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+    background: #94a3b8;
+    box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.18);
+  }
+  
+  .lvl_high .alertDot {
+    background: #ef4444;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18);
+  }
+  
+  .lvl_medium .alertDot {
+    background: #f59e0b;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+  }
+  
+  .lvl_low .alertDot {
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+  }
+  
+  /* Action plan */
+  .planItem {
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  
+  .planTitle {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  
+  .planMeta {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  
+  .planStep {
+    font-size: 13px;
+    color: rgba(255,255,255,0.88);
+  }
+  
