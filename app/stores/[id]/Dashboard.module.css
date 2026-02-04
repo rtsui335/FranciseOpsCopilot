@@ -3,18 +3,23 @@
 .page {
     padding: 24px;
     font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
-    color: rgba(255,255,255,0.92);
+    color: rgba(255, 255, 255, 0.92);
     
 
     background:
-        radial-gradient(900px 520px at 18% 10%, rgba(59,130,246,0.35), transparent 60%),
+        radial-gradient(900px 520px at 12% 12%, rgba(59,130,246,0.35), transparent 60%),
         radial-gradient(820px 520px at 85% 18%, rgba(168,85,247,0.30), transparent 58%),
-        radial-gradient(900px 680px at 50% 92%, rgba(16,185,129,0.18), transparent 60%),
+        radial-gradient(900px 680px at 50% 95%, rgba(16,185,129,0.18), transparent 60%);
+        /*radial-gradient(180deg, #0b1224, 0%, #0a0f1f 60%, #070b16 100%);*/
 
-        #0b1020;
         min-height: 100vh;  
     }
-  
+  .glass {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(1px);
+  }
   .header {
     display: flex;
     justify-content: space-between;
@@ -36,8 +41,9 @@
     font-weight: 700;
   }
   
+  /* subtitle*/
   .sub {
-    color: #64748b;
+    color: #ffffff;
     font-size: 13px;
   }
   
@@ -66,11 +72,11 @@
     border-radius: 14px;
     padding: 14px;
 
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(255,255,255,0.10);
 
-    box-shadow: 0 12px 30px rgba(0,0,0,0.30);
-    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.40);
+    backdrop-filter: blur(14px);
   }
   
   /* KPI cards */
@@ -91,7 +97,7 @@
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     padding: 14px;
-    background: #fff;
+    background: #000000;
   }
   
   .cardLabel {
@@ -103,8 +109,9 @@
   .cardValue {
     font-size: 18px;
     font-weight: 700;
-    margin-bottom: 6px;
-    color: rgba(255,255,255,0.92);
+    /*margin-bottom: 6px;*/
+    /*color: rgba(255,255,255,0.92); no color for now*/
+    letter-spacing: -0.2px;
   }
   
   .cardHint {
@@ -118,7 +125,7 @@
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     padding: 14px;
-    background: #fff;
+    background: #000000;
   }
   
   .sectionTitle {
@@ -127,8 +134,9 @@
     margin-bottom: 10px;
   }
   
+  /*alert text*/
   .muted {
-    color: rgba(255,255,255,0.88);
+    color: rgba(255, 255, 255, 0.88);
     font-size: 13px;
   }
   
@@ -155,7 +163,6 @@
   
   .gaugeFg {
     fill: none;
-    stroke: #0f172a;
     stroke-width: 10;
     stroke-linecap: round;
     transform: rotate(-90deg);
@@ -193,6 +200,11 @@
     border: 1px solid rgba(255,255,255,0.08);
     font-size: 13px;
   }
+
+  .alertItem{color: #ef4444}
+  .lvl_high {color: #ef4444}
+  .lvl_medium {color: #f59e0b}
+  .lvl_low{color: #22c55e}
   
   .alertDot {
     width: 10px;
@@ -240,6 +252,9 @@
   
   .planStep {
     font-size: 13px;
-    color: rgba(255,255,255,0.88);
+    color: rgba(0, 0, 0, 0.88);
   }
   
+  .planItem{
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }

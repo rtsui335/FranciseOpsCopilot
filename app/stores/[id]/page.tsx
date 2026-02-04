@@ -62,13 +62,23 @@ function formatDayLabel(iso: string) {
   return `${mm}/${dd}`;
 }
 
+function gaugeColor(score: number) {
+  if (score => 80) return "#22c55e";
+  if (score => 60) return "#a3e635";
+  if (score => 40) return "#facc15";
+  return "#ef4444";
+}
+
+//works the health gauge dynamic color
 function HealthGauge({ score }: { score: number }) {
   const s = Math.max(0, Math.min(100, Math.round(score)));
   const r = 44;
   const c = 2 * Math.PI * r;
   const offset = c * (1 - s / 100);
 
-  return (
+  const stroke = gaugeColor(s);
+
+  /*return (
     <div className={styles.gaugeWrap}>
       <svg viewBox="0 0 120 120" className={styles.gauge}>
         <circle cx="60" cy="60" r={r} className={styles.gaugeBg} />
@@ -77,6 +87,7 @@ function HealthGauge({ score }: { score: number }) {
           cy="60"
           r={r}
           className={styles.gaugeFg}
+          //stroke = {stroke}
           strokeDasharray={`${c} ${c}`}
           strokeDashoffset={offset}
         />
@@ -89,6 +100,38 @@ function HealthGauge({ score }: { score: number }) {
       </svg>
     </div>
   );
+}
+*/
+return (
+  <svg viewBox="0 0 120 120" style={{ width: 120, height: 120 }}>
+    <circle
+      cx="60"
+      cy="60"
+      r={r}
+      fill="none"
+      stroke="rgba(255,255,255,0.18)"
+      strokeWidth="10"
+    />
+    <circle
+      cx="60"
+      cy="60"
+      r={r}
+      fill="none"
+      stroke={stroke}             
+      strokeWidth="10"
+      strokeLinecap="round"
+      strokeDasharray={`${c} ${c}`}
+      strokeDashoffset={offset}
+      style={{ transform: "rotate(-90deg)", transformOrigin: "60px 60px" }}
+    />
+    <text x="60" y="56" textAnchor="middle" fill="white" fontSize="22" fontWeight="900">
+      {s}
+    </text>
+    <text x="60" y="76" textAnchor="middle" fill="rgba(255,255,255,0.7)" fontSize="10">
+      Health Score
+    </text>
+  </svg>
+);
 }
 
 export default async function StoreDashboard({
@@ -127,7 +170,7 @@ export default async function StoreDashboard({
   const labor = data.labor ?? [];
   const reviews = data.reviews ?? [];
 
-  // --- KPI calculations (MVP)
+  //KPI calculations (my MVP)
   const revenueTotal = sales.reduce((sum, r) => sum + toNum(r.revenue), 0);
   const txTotal = sales.reduce((sum, r) => sum + (r.transactions ?? 0), 0);
   const refundsTotal = sales.reduce((sum, r) => sum + (r.refunds ?? 0), 0);
@@ -223,34 +266,32 @@ export default async function StoreDashboard({
           </div>
         </div>
 
-        {/* Charts */}
-        <ChartsClient
-          series={chartSeries.map((x) => ({
-    day: x.day,
-    revenue: x.revenue,
-    transactions: x.transactions,
-  }))}
-/>
+          <ChartsClient
+            series={chartSeries.map((x) => ({
+              day: x.day,
+              revenue: x.revenue,
+              transactions: x.transactions,
+            }))}
+          />
 
+          {/* Alerts */}
+          <div className={styles.panel}>
+            <div className={styles.sectionTitle}>Alerts</div>
+            {alerts.length === 0 ? (
+              <div className={styles.muted}>No alerts triggered.</div>
+            ) : (
+              <ul className={styles.alertList}>
+                {alerts.map((a, i) => (
+            <li key={i} className={`${styles.alertItem} ${styles["lvl_" + a.level]}`} style={{ color: 'red' }}>
+              <span className={styles.alertDot} />
+              <span>{a.text}</span>
+            </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
-        {/* Alerts */}
-        <div className={styles.panel}>
-          <div className={styles.sectionTitle}>Alerts</div>
-          {alerts.length === 0 ? (
-            <div className={styles.muted}>No alerts triggered.</div>
-          ) : (
-            <ul className={styles.alertList}>
-              {alerts.map((a, i) => (
-                <li key={i} className={`${styles.alertItem} ${styles["lvl_" + a.level]}`}>
-                  <span className={styles.alertDot} />
-                  <span>{a.text}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* AI Action Plan (placeholder for now, wire to action_plans later) */}
+          {/* AI Action Plan (placeholder for now, wire to action_plans later) */}
         <div className={styles.panel}>
           <div className={styles.sectionTitle}>AI Action Plan</div>
 
