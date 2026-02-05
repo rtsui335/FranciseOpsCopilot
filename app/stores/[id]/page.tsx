@@ -12,13 +12,13 @@ type SalesRow = {
 };
 
 type LaborRow = {
-  day: string; //Year month day
+  day: string; 
   labor_cost: string | number;
   labor_hours: string | number;
 };
 
 type ReviewRow = {
-  review_date: string; //YYYY-MM-DD
+  review_date: string;
   rating: number;
   review_text?: string | null;
 };
@@ -55,7 +55,7 @@ function formatPct(n: number, digits = 1) {
 }
 
 function formatDayLabel(iso: string) {
-  // "2026-01-25T05:00:00.000Z" -> "01/25"
+  // date format "01/25"
   const d = new Date(iso);
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
@@ -117,7 +117,7 @@ return (
       cy="60"
       r={r}
       fill="none"
-      stroke={stroke}             
+      stroke={stroke}  //added this to have this cool dynamic color gauge            
       strokeWidth="10"
       strokeLinecap="round"
       strokeDasharray={`${c} ${c}`}
@@ -164,23 +164,24 @@ export default async function StoreDashboard({
 
   const data = await res.json();
 
-  //const data: MetricsResponse = await res.json();
+  //const data: MetricsResponse = await res.json(); (dont need this anymore as of 2/4)
 
+  //calculates the sales based on given data
   const sales = data.sales ?? [];
   const labor = data.labor ?? [];
   const reviews = data.reviews ?? [];
 
-  //KPI calculations (my MVP)
+  //KPI calculations section
   const revenueTotal = sales.reduce((sum, r) => sum + toNum(r.revenue), 0);
   const txTotal = sales.reduce((sum, r) => sum + (r.transactions ?? 0), 0);
   const refundsTotal = sales.reduce((sum, r) => sum + (r.refunds ?? 0), 0);
   const refundRate = txTotal > 0 ? refundsTotal / txTotal : 0;
 
-  // labor % = labor_cost / revenue (use the latest day where both exist)
+  // labor percentage calculated by labor_cost / revenue (use the latest day where both exist)
   const laborByDay = new Map<string, LaborRow>();
   labor.forEach((l) => laborByDay.set(new Date(l.day).toISOString(), l));
 
-  // Build chart series by day (from sales)
+  // Builds the chart series by day (from the sales)
   const chartSeries = sales.map((s) => {
     const dayIso = new Date(s.day).toISOString();
     const l = laborByDay.get(dayIso);
@@ -199,7 +200,7 @@ export default async function StoreDashboard({
   const latest = chartSeries[chartSeries.length - 1];
   const laborPercentLatest = latest?.laborPercent ?? 0;
 
-  // “Health score” MVP heuristic (replace later with your real scoring table)
+  // “Health score” 
   // Start from 80, penalize high labor% and refund rate a bit
   const healthScore = Math.max(
     0,
@@ -209,13 +210,13 @@ export default async function StoreDashboard({
     )
   );
 
-  // Alerts (simple rules for MVP)
+  // alert buttons
   const alerts: { level: "high" | "medium" | "low"; text: string }[] = [];
   if (laborPercentLatest > 0.35) alerts.push({ level: "high", text: "Labor % is running high vs sales." });
   if (refundRate > 0.03) alerts.push({ level: "medium", text: "Refund rate is elevated." });
   if (txTotal > 0 && revenueTotal / txTotal < 15) alerts.push({ level: "low", text: "Average ticket size looks low." });
 
-  // Reviews summary (MVP)
+  // reviews
   const avgRating =
     reviews.length > 0
       ? reviews.reduce((s, r) => s + (r.rating ?? 0), 0) / reviews.length
@@ -291,7 +292,7 @@ export default async function StoreDashboard({
             )}
           </div>
 
-          {/* AI Action Plan (placeholder for now, wire to action_plans later) */}
+          {/* (This is a WIP) Action Plan (placeholder for now, will wire to the action plans later) */}
         <div className={styles.panel}>
           <div className={styles.sectionTitle}>AI Action Plan</div>
 

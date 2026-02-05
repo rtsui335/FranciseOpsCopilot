@@ -9,7 +9,7 @@ async function main() {
 
   const client = new Client({
     connectionString: DB_URL,
-    ssl: { rejectUnauthorized: false }, // important for Tiger Cloud
+    ssl: { rejectUnauthorized: false }, // makes sure the db dosent fail
   });
 
   await client.connect();

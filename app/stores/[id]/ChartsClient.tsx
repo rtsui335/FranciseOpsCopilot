@@ -23,7 +23,7 @@ export default function ChartsClient({
 }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-    {/* Revenue */}
+    {/* Revenue section */}
     <div
       style={{
         borderRadius: 14,
@@ -59,7 +59,7 @@ export default function ChartsClient({
       </div>
     </div>
 
-    {/* Transactions */}
+    {/* transactions section*/}
     <div
       style={{
         borderRadius: 14,

@@ -12,7 +12,7 @@ export async function GET(
   try {
     const pool = getPool();
 
-    // One combined daily series (easy for charts)
+    // this combines daily series which is easy for charts
     const daily = await pool.query(
       `
       SELECT
@@ -48,7 +48,7 @@ export async function GET(
       [storeId]
     );
 
-    // Summary KPIs over the returned period
+    // summary of the KPIs over the returned period
     const kpis = await pool.query(
       `
       WITH s AS (
