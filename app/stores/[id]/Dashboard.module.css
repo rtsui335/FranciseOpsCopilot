@@ -7,18 +7,19 @@
     
 
     background:
-        radial-gradient(900px 520px at 12% 12%, rgba(59,130,246,0.35), transparent 60%),
-        radial-gradient(820px 520px at 85% 18%, rgba(168,85,247,0.30), transparent 58%),
-        radial-gradient(900px 680px at 50% 95%, rgba(16,185,129,0.18), transparent 60%);
+        radial-gradient(1100px 700px at 12% 12%, rgba(59, 130, 246, 0.25), transparent 60%),
+        radial-gradient(900px 620px at 82% 18%, rgba(168, 85, 247, 0.22), transparent 62%),
+        radial-gradient(1000px 780px at 50% 95%, rgba(14, 165, 233, 0.14), transparent 60%),
+        linear-gradient(180deg, #0b1224 0%, #0a0f1f 60%, #070b16 100%);
         /*radial-gradient(180deg, #0b1224, 0%, #0a0f1f 60%, #070b16 100%);*/
 
         min-height: 100vh;  
     }
   .glass {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(1px);
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(14px);
   }
   .header {
     display: flex;
@@ -72,10 +73,10 @@
     border-radius: 14px;
     padding: 14px;
 
-    background: rgba(15, 23, 42, 0.55);
-    border: 1px solid rgba(255,255,255,0.10);
-
-    box-shadow: 0 12px 30px rgba(0,0,0,0.40);
+    background: rgba(15, 23, 42, 0.55);           
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    /*should make this feel a bit more softer*/
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(14px);
   }
   
@@ -107,8 +108,8 @@
   }
   
   .cardValue {
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 900;
     /*margin-bottom: 6px;*/
     /*color: rgba(255,255,255,0.92); no color for now*/
     letter-spacing: -0.2px;

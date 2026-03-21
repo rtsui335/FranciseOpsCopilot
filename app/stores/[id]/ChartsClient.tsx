@@ -1,5 +1,18 @@
 "use client";
-
+/* if (!series || series.length === 0) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+      <div style={{ height: 260, borderRadius: 14, padding: 14, background: "rgba(15,23,42,0.55)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div style={{ fontWeight: 800, marginBottom: 10 }}>Revenue trend</div>
+        <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 13 }}>No sales data yet.</div>
+      </div>
+      <div style={{ height: 260, borderRadius: 14, padding: 14, background: "rgba(15,23,42,0.55)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div style={{ fontWeight: 800, marginBottom: 10 }}>Transactions trend</div>
+        <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 13 }}>No transactions data yet.</div>
+      </div>
+    </div>
+  );
+} */
 import {
   LineChart,
   Line,
@@ -12,15 +25,21 @@ import {
 
 const tickStyle = {fill: "rgba(255,255,255,0.75)", fontSize:12};
 const gridStroke = "rgba(255,255,255,0.12)"
-export default function ChartsClient({
-  series,
-}: {
-  series: Array<{
-    day: string;
-    revenue: number;
-    transactions: number;
-  }>;
-}) {
+export default function ChartsClient({ series }: { series: { day: string; revenue: number; transactions: number }[] }) {
+  if (!series || series.length === 0) {
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div style={{ height: 260, borderRadius: 14, padding: 14, background: "rgba(15,23,42,0.55)", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ fontWeight: 800, marginBottom: 10 }}>Revenue trend</div>
+          <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 13 }}>No sales data yet.</div>
+        </div>
+        <div style={{ height: 260, borderRadius: 14, padding: 14, background: "rgba(15,23,42,0.55)", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <div style={{ fontWeight: 800, marginBottom: 10 }}>Transactions trend</div>
+          <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 13 }}>No transactions data yet.</div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
     {/* Revenue section */}
