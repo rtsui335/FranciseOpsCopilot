@@ -89,11 +89,90 @@ export async function GET(
       [storeId]
     );
 
+    const k = kpis.rows[0] ?? null;
+
+    //we can add some helper conversions here
+    const num = (v: any) => (v === null ? null : Number(v));
+    const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+    //take the ratings from mapping 1..5 to -2..+2 for the charts
+    const reviewRows = reviews.rows as Array<{ratings: number}>;
+    let sentiment: number | null = null;
+
+    if (reviewRows.length > 0) {
+      const averageRating = reviewRows.reduce((s, r) => s + (r.ratings ?? 0), 0) / reviewRows.length;
+      //want to convery the average rating to 0..5
+      sentiment = Math.round(averageRating * 10) / 10
+    }
+
+    const laborPct = k?.labor_percent == null ? null : num(k.labor_percent); // in percent (e.g. 28.5)
+    const refundRate = k?.refund_rate == null ? null : num(k.refund_rate);  // fraction (e.g. 0.032)
+    const sent = sentiment == null ? null : sentiment; 
+
+    let healthScore = 85 //standard health score
+    if (laborPct != null) healthScore -= Math.max(0, laborPct - 28) * 1.2 // penalize labor % to about 28% at a rate of 1.2 points per percentage point
+    if (refundRate != null) healthScore -= refundRate * 400 // penalize refund rate about 12% at a rate of 150 points per percentage point
+    if (sent != null) healthScore += (sent - 3.8) * 6 // reward sentiment above 4, penalize below 4, at a rate of 5 points per half star
+    //alerts
+
+    type Level = "high" | "medium" | "low";
+    const alerts: Array<{ level: Level; text: string }> = [];
+    if (laborPct != null && laborPct > 32) alerts.push({ level: "high", text: "High labor costs (labor % above target)." });
+    else if (laborPct != null && laborPct > 29) alerts.push({ level: "medium", text: "Labor % trending high." });
+
+    if (refundRate != null && refundRate > 0.035) alerts.push({ level: "medium", text: "Refund rate elevated." });
+
+    if (sent != null && sent < 3.2) alerts.push({ level: "high", text: "Negative customer sentiment in recent reviews." });
+    else if (sent != null && sent < 3.6) alerts.push({ level: "medium", text: "Customer sentiment slipping." });
+
+    // mock action plan from alerts (always 3 items max)
+    const actionPlan: Array<{ priority: number; issue: string; evidence: string; nextStep: string }> = [];
+
+    const pushPlan = (issue: string, evidence: string, nextStep: string) => {
+      if (actionPlan.length < 3) actionPlan.push({ priority: actionPlan.length + 1, issue, evidence, nextStep });
+    };
+    if (laborPct != null && laborPct > 29) {
+      pushPlan(
+        "High labor cost",
+        'Latest Labor % is ~${laborPct.toFixed(1)}%, which is above the recommended threshold of 29%. Consider optimizing staffing levels or reducing labor costs to improve profitability.',
+        "Compare labor % across days to identify trends and root causes. Look for days with unusually high labor % and investigate what happened on those days (e.g. overstaffing, low sales, etc)."
+      );
+    }
+    if (refundRate != null && refundRate > 0.03) {
+      pushPlan(
+        "Refund rate elevated",
+        `Refund rate is ${(refundRate * 100).toFixed(2)}%.`,
+        "Sample refunded tickets and tag reasons; address top 1–2 root causes with a short SOP."
+      );
+    }
+    
+    if (sent != null && sent < 3.6) {
+      pushPlan(
+        "Customer feedback trending negative",
+        `Recent sentiment is ~${sent.toFixed(1)}★.`,
+        "Scan last 10 reviews for repeated themes (speed, accuracy, cleanliness); assign one owner per theme."
+      );
+    }
+    
+    // will have to fill remaining slots with generic actions if needed
+    //const actionPlan: Array<{ title: string; description: string; action: string }> = [];
+    while (actionPlan.length < 3) {
+      pushPlan(
+        "Maintain operational consistency",
+        "No major alerts triggered, but monitor core KPIs daily.",
+        "Set a weekly cadence: review labor%, refunds, and rating; note anomalies and actions taken."
+      );
+    }
+
     return NextResponse.json({
       storeId,
       daily: daily.rows,     //this makes the charts
       reviews: reviews.rows,
-      kpis: kpis.rows[0] ?? null,
+      kpis: k,
+      sentiment,
+      healthScore,
+      alerts,
+      actionPlan,
     });
   } catch (err: any) {
     return NextResponse.json(
@@ -102,3 +181,7 @@ export async function GET(
     );
   }
 }
+function pushPlan(arg0: string, arg1: string, arg2: string) {
+  throw new Error("Function not implemented.");
+}
+
