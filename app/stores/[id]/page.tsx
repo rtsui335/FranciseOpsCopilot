@@ -1,20 +1,20 @@
 import { headers } from "next/headers";
 import styles from "./Dashboard.module.css";
 import ChartsClient from "./ChartsClient";
+import Link from "next/link";
+import { getDemoMetrics } from "@lib/demo-data";
 
 //setting each row type for sales and labor
 //updates 1/29 - added types to sales labor reviews and metrics response
-type SalesRow = {
+type DailyRow = {
   day: string; //Year month day
   revenue: string | number;
   transactions: number;
   refunds: number;
-};
-
-type LaborRow = {
-  day: string; 
   labor_cost: string | number;
   labor_hours: string | number;
+  labor_percent: string | number | null;
+  refund_rate: string | number | null;
 };
 
 type ReviewRow = {
@@ -25,10 +25,12 @@ type ReviewRow = {
 
 type MetricsResponse = {
   storeId: string;
-  sales?: SalesRow[];
-  labor?: LaborRow[];
-  reviews?: ReviewRow[];
-  [key: string]: any; // Allow other keys so it wont break
+  storeName?: string;
+  daily: DailyRow[];
+  reviews: ReviewRow[];
+  healthScore: number;
+  alerts: Array<{ level: "high" | "medium" | "low"; text: string }>;
+  actionPlan: Array<{ priority: number; issue: string; evidence: string; nextStep: string }>;
 };
 
 
@@ -63,9 +65,9 @@ function formatDayLabel(iso: string) {
 }
 
 function gaugeColor(score: number) {
-  if (score => 80) return "#22c55e";
-  if (score => 60) return "#a3e635";
-  if (score => 40) return "#facc15";
+  if (score >= 80) return "#22c55e";
+  if (score >= 60) return "#a3e635";
+  if (score >= 40) return "#facc15";
   return "#ef4444";
 }
 
@@ -137,10 +139,9 @@ return (
 export default async function StoreDashboard({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-
-  const resolved = await Promise.resolve(params);
+  const resolved = await params;
   const storeId = resolved.id;
   if (!storeId) {
     return (
@@ -154,21 +155,23 @@ export default async function StoreDashboard({
     );
   }
 
-  const url = `${await baseUrl()}/api/stores/${storeId}/metrics`;
-  const res = await fetch(url, { cache: "no-store" });
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`API metrics failed: ${res.status} ${text}`);
+  let data: MetricsResponse;
+  let demoMode = false;
+  try {
+    const url = `${await baseUrl()}/api/stores/${storeId}/metrics`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`Metrics request failed with ${res.status}`);
+    data = await res.json();
+  } catch (error) {
+    console.warn("Metrics unavailable; showing demo dashboard.", error);
+    data = getDemoMetrics(storeId);
+    demoMode = true;
   }
-
-  const data = await res.json();
 
   //const data: MetricsResponse = await res.json(); (dont need this anymore as of 2/4)
 
   //calculates the sales based on given data
-  const sales = data.sales ?? [];
-  const labor = data.labor ?? [];
+  const sales = data.daily ?? [];
   const reviews = data.reviews ?? [];
 
   //KPI calculations section
@@ -177,23 +180,16 @@ export default async function StoreDashboard({
   const refundsTotal = sales.reduce((sum, r) => sum + (r.refunds ?? 0), 0);
   const refundRate = txTotal > 0 ? refundsTotal / txTotal : 0;
 
-  // labor percentage calculated by labor_cost / revenue (use the latest day where both exist)
-  const laborByDay = new Map<string, LaborRow>();
-  labor.forEach((l) => laborByDay.set(new Date(l.day).toISOString(), l));
-
   // Builds the chart series by day (from the sales)
   const chartSeries = sales.map((s) => {
-    const dayIso = new Date(s.day).toISOString();
-    const l = laborByDay.get(dayIso);
     const rev = toNum(s.revenue);
-    const laborCost = l ? toNum(l.labor_cost) : 0;
 
     return {
       day: formatDayLabel(s.day),
       revenue: rev,
       transactions: s.transactions ?? 0,
       refundRate: s.transactions ? (s.refunds ?? 0) / s.transactions : 0,
-      laborPercent: rev > 0 ? laborCost / rev : 0,
+      laborPercent: s.labor_percent == null ? 0 : toNum(s.labor_percent) / 100,
     };
   });
 
@@ -202,19 +198,8 @@ export default async function StoreDashboard({
 
   // “Health score” 
   // Start from 80, penalize high labor% and refund rate a bit
-  const healthScore = Math.max(
-    0,
-    Math.min(
-      100,
-      Math.round(80 - laborPercentLatest * 40 - refundRate * 200)
-    )
-  );
-
-  // alert buttons
-  const alerts: { level: "high" | "medium" | "low"; text: string }[] = [];
-  if (laborPercentLatest > 0.35) alerts.push({ level: "high", text: "Labor % is running high vs sales." });
-  if (refundRate > 0.03) alerts.push({ level: "medium", text: "Refund rate is elevated." });
-  if (txTotal > 0 && revenueTotal / txTotal < 15) alerts.push({ level: "low", text: "Average ticket size looks low." });
+  const healthScore = data.healthScore;
+  const alerts = data.alerts ?? [];
 
   // reviews
   const avgRating =
@@ -224,10 +209,14 @@ export default async function StoreDashboard({
 
   return (
     <div className={styles.page}>
+      <div className={styles.topline}>
+        <Link href="/stores" className={styles.back}>← All stores</Link>
+        {demoMode && <span className={styles.demoBadge}>Preview data</span>}
+      </div>
       <div className={styles.header}>
         <div>
           <div className={styles.kicker}>Store Dashboard</div>
-          <h1 className={styles.title}>Store {data.storeId}</h1>
+          <h1 className={styles.title}>{data.storeName ?? `Store ${data.storeId.slice(0, 8)}`}</h1>
           <div className={styles.sub}>
             Last {sales.length || 0} days of sales data
             {avgRating != null ? ` • Avg rating: ${avgRating.toFixed(2)}` : ""}
@@ -275,6 +264,22 @@ export default async function StoreDashboard({
             }))}
           />
 
+          <div className={styles.panel}>
+            <div className={styles.panelHeading}>
+              <div className={styles.sectionTitle}>Recent feedback</div>
+              <span className={styles.panelMeta}>{reviews.length} reviews</span>
+            </div>
+            <div className={styles.reviewList}>
+              {reviews.map((review, index) => (
+                <div className={styles.review} key={`${review.review_date}-${index}`}>
+                  <div className={styles.stars}>{"★".repeat(review.rating)}<span>{"★".repeat(5 - review.rating)}</span></div>
+                  <p>{review.review_text || "No written feedback."}</p>
+                  <time>{new Date(`${review.review_date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Alerts */}
           <div className={styles.panel}>
             <div className={styles.sectionTitle}>Alerts</div>
@@ -283,7 +288,7 @@ export default async function StoreDashboard({
             ) : (
               <ul className={styles.alertList}>
                 {alerts.map((a, i) => (
-            <li key={i} className={`${styles.alertItem} ${styles["lvl_" + a.level]}`} style={{ color: 'red' }}>
+            <li key={i} className={`${styles.alertItem} ${styles["lvl_" + a.level]}`}>
               <span className={styles.alertDot} />
               <span>{a.text}</span>
             </li>
@@ -292,33 +297,18 @@ export default async function StoreDashboard({
             )}
           </div>
 
-          {/* (This is a WIP) Action Plan (placeholder for now, will wire to the action plans later) */}
         <div className={styles.panel}>
-          <div className={styles.sectionTitle}>AI Action Plan</div>
-
-          <div className={styles.planItem}>
-            <div className={styles.planTitle}>Reduce labor spend during slow hours</div>
-            <div className={styles.planMeta}>
-              Issue: Labor % high • Evidence: Latest labor % above threshold
-            </div>
-            <div className={styles.planStep}>Next step: compare labor schedule vs hourly sales for last 7 days.</div>
+          <div className={styles.panelHeading}>
+            <div className={styles.sectionTitle}>Recommended actions</div>
+            <span className={styles.aiBadge}>Copilot</span>
           </div>
-
-          <div className={styles.planItem}>
-            <div className={styles.planTitle}>Investigate refund causes</div>
-            <div className={styles.planMeta}>
-              Issue: Refund rate elevated • Evidence: Refunds/transactions trending up
+          {data.actionPlan.map((item) => (
+            <div className={styles.planItem} key={item.priority}>
+              <div className={styles.planTitle}>{item.priority}. {item.issue}</div>
+              <div className={styles.planMeta}>{item.evidence}</div>
+              <div className={styles.planStep}>Next step: {item.nextStep}</div>
             </div>
-            <div className={styles.planStep}>Next step: sample refunded tickets and tag top reasons.</div>
-          </div>
-
-          <div className={styles.planItem}>
-            <div className={styles.planTitle}>Review customer feedback themes</div>
-            <div className={styles.planMeta}>
-              Issue: Rating opportunities • Evidence: Recent review text available
-            </div>
-            <div className={styles.planStep}>Next step: run sentiment + topic tags over latest reviews.</div>
-          </div>
+          ))}
         </div>
       </div>
     </div>

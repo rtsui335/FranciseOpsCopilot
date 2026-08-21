@@ -9,8 +9,12 @@ export async function GET() {
       "SELECT id, name, location, created_at FROM stores ORDER BY created_at DESC"
     );
     return NextResponse.json(result.rows);
-  } catch (e: any) {
-    return NextResponse.json({ error: e?.message ?? String(e) }, { status: 500 });
+  } catch (error) {
+    console.error("Unable to load stores", error);
+    return NextResponse.json(
+      { error: "Database service unavailable" },
+      { status: 503 }
+    );
   }
 }
 

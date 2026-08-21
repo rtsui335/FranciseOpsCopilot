@@ -22,13 +22,14 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import styles from "./Dashboard.module.css";
 
 const tickStyle = {fill: "rgba(255,255,255,0.75)", fontSize:12};
 const gridStroke = "rgba(255,255,255,0.12)"
 export default function ChartsClient({ series }: { series: { day: string; revenue: number; transactions: number }[] }) {
   if (!series || series.length === 0) {
     return (
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+      <div className={styles.chartsGrid}>
         <div style={{ height: 260, borderRadius: 14, padding: 14, background: "rgba(15,23,42,0.55)", border: "1px solid rgba(255,255,255,0.08)" }}>
           <div style={{ fontWeight: 800, marginBottom: 10 }}>Revenue trend</div>
           <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 13 }}>No sales data yet.</div>
@@ -41,7 +42,7 @@ export default function ChartsClient({ series }: { series: { day: string; revenu
     );
   }
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+    <div className={styles.chartsGrid}>
     {/* Revenue section */}
     <div
       style={{

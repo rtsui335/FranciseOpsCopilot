@@ -9,6 +9,10 @@ export async function GET(
 ) {
   const { id: storeId } = await ctx.params;
 
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(storeId)) {
+    return NextResponse.json({ error: "Invalid store id" }, { status: 400 });
+  }
+
   try {
     const pool = getPool();
 
@@ -96,13 +100,13 @@ export async function GET(
     const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
     //take the ratings from mapping 1..5 to -2..+2 for the charts
-    const reviewRows = reviews.rows as Array<{ratings: number}>;
+    const reviewRows = reviews.rows as Array<{ rating: number | string }>;
     let sentiment: number | null = null;
 
     if (reviewRows.length > 0) {
-      const averageRating = reviewRows.reduce((s, r) => s + (r.ratings ?? 0), 0) / reviewRows.length;
+      const averageRating = reviewRows.reduce((sum, review) => sum + Number(review.rating), 0) / reviewRows.length;
       //want to convery the average rating to 0..5
-      sentiment = Math.round(averageRating * 10) / 10
+      sentiment = Math.round(averageRating * 10) / 10;
     }
 
     const laborPct = k?.labor_percent == null ? null : num(k.labor_percent); // in percent (e.g. 28.5)
@@ -113,6 +117,7 @@ export async function GET(
     if (laborPct != null) healthScore -= Math.max(0, laborPct - 28) * 1.2 // penalize labor % to about 28% at a rate of 1.2 points per percentage point
     if (refundRate != null) healthScore -= refundRate * 400 // penalize refund rate about 12% at a rate of 150 points per percentage point
     if (sent != null) healthScore += (sent - 3.8) * 6 // reward sentiment above 4, penalize below 4, at a rate of 5 points per half star
+    healthScore = Math.round(clamp(healthScore, 0, 100));
     //alerts
 
     type Level = "high" | "medium" | "low";
@@ -134,7 +139,7 @@ export async function GET(
     if (laborPct != null && laborPct > 29) {
       pushPlan(
         "High labor cost",
-        'Latest Labor % is ~${laborPct.toFixed(1)}%, which is above the recommended threshold of 29%. Consider optimizing staffing levels or reducing labor costs to improve profitability.',
+        `Labor % is ${laborPct.toFixed(1)}%, above the recommended threshold of 29%.`,
         "Compare labor % across days to identify trends and root causes. Look for days with unusually high labor % and investigate what happened on those days (e.g. overstaffing, low sales, etc)."
       );
     }
@@ -174,14 +179,11 @@ export async function GET(
       alerts,
       actionPlan,
     });
-  } catch (err: any) {
+  } catch (error) {
+    console.error(`Unable to load metrics for store ${storeId}`, error);
     return NextResponse.json(
-      { error: err?.message ?? String(err) },
-      { status: 500 }
+      { error: "Database service unavailable" },
+      { status: 503 }
     );
   }
 }
-function pushPlan(arg0: string, arg1: string, arg2: string) {
-  throw new Error("Function not implemented.");
-}
-

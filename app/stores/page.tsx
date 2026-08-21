@@ -1,4 +1,9 @@
-import { headers } from "next/headers";
+import Link from "next/link";
+import { getPool } from "@lib/db";
+import { demoStores } from "@lib/demo-data";
+import styles from "./Stores.module.css";
+
+export const dynamic = "force-dynamic";
 
 type Store = {
   id: string;
@@ -7,42 +12,39 @@ type Store = {
   created_at: string;
 };
 
-async function baseURL() {
-  const h = headers();
-  const host = (await h).get("host");
-  const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
-  return `${protocol}://${host}`;
-}
-
 export default async function StoresPage() {
-  /*const res = await fetch("http://localhost:3000/api/stores", {
-    cache: "no-store",
-  });*/
-
-  const res = await fetch(`${await baseURL()}/api/stores`, { 
-    cache: "no-store" 
-  });
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`API /api/stores failed: ${res.status} ${text}`);
+  let stores: Store[];
+  let demoMode = false;
+  try {
+    const result = await getPool().query<Store>(
+      "SELECT id, name, location, created_at FROM stores ORDER BY created_at DESC"
+    );
+    stores = result.rows;
+  } catch (error) {
+    console.warn("Database unavailable; showing demo stores.", error);
+    stores = demoStores;
+    demoMode = true;
   }
 
-  const stores: Store[] = await res.json();
-
   return (
-    <div style={{ padding: 24 }}>
-      <h1>Stores</h1>
-      <ul>
+    <main className={styles.page}>
+      <div className={styles.eyebrow}>Portfolio overview</div>
+      <div className={styles.hero}>
+        <h1 className={styles.title}>Every location.<br />One clear view.</h1>
+        <p className={styles.intro}>Spot performance shifts, understand what needs attention, and turn operational signals into focused next steps.</p>
+      </div>
+      {demoMode && <div className={styles.notice}><span className={styles.noticeDot} /> Preview mode — sample locations are shown while the database is offline.</div>}
+      <div className={styles.grid}>
         {stores.map((s) => (
-          <li key={s.id}>
-            <a href={`/stores/${s.id}`}>
-              {s.name}{s.location ? ` — ${s.location}` : ""}
-            </a>
-          </li>
+          <Link className={styles.card} href={`/stores/${s.id}`} key={s.id}>
+              <span className={styles.status}>Reporting normally</span>
+              <h2 className={styles.storeName}>{s.name}</h2>
+              <div className={styles.location}>{s.location ?? "Location not set"}</div>
+              <span className={styles.open} aria-hidden="true">→</span>
+            </Link>
         ))}
-      </ul>
-    </div>
+      </div>
+    </main>
   );
 }
 

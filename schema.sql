@@ -1,13 +1,5 @@
+--DB currently down so have to work around it. This is a schema for a retail store analytics system.
 CREATE EXTENSION IF NOT EXISTS pgcrypto; --for gen_random_uuid()
-
-CREATE EXTENSION IF NOT EXISTS timescaledb; --if tiger cloud has timescale enabled then this will be kept, other wise it will be ignored
-
-CREATE TABLE IF NOT EXISTS stores (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),  
-    name TEXT NOT NULL,
-    location TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
 
 CREATE TABLE IF NOT EXISTS stores(
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -18,31 +10,31 @@ CREATE TABLE IF NOT EXISTS stores(
 
 --RAW DATA TABLES
 CREATE TABLE IF NOT EXISTS sales_daily (
-    stores_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+    store_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
     day DATE NOT NULL,
     revenue NUMERIC(12, 2) NOT NULL DEFAULT 0,
     transactions INT NOT NULL DEFAULT 0,
     refunds INT NOT NULL DEFAULT 0,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (stores_id, day)
+    PRIMARY KEY (store_id, day)
 );
 
 --labor data per storage per day
 CREATE TABLE IF NOT EXISTS labor_daily (
-    stores_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+    store_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
     day DATE NOT NULL,
     labor_hours NUMERIC(10, 2) NOT NULL DEFAULT 0,
     labor_cost NUMERIC(12, 2) NOT NULL DEFAULT 0,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (stores_id, day)
+    PRIMARY KEY (store_id, day)
 );
 
 --log customer foot traffic and reviews
 CREATE TABLE IF NOT EXISTS reviews(
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    stores_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+    store_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
     review_date DATE NOT NULL,
     rating INT NOT NULL CHECK (rating BETWEEN 1 and 5),
     review_text TEXT,
@@ -52,7 +44,7 @@ CREATE TABLE IF NOT EXISTS reviews(
 
 --index for filtering reviews by its date and when it was stored
 CREATE INDEX IF NOT EXISTS idx_reviews_store_date
-ON reviews (stores_id, review_date);
+ON reviews (store_id, review_date);
 
 -- This is computed from sales_daily + labor_daily + reviews
 CREATE TABLE IF NOT EXISTS daily_kpis (
@@ -119,6 +111,7 @@ CREATE INDEX IF NOT EXISTS idx_action_items_plan_priority
 -- If these error, Tiger Cloud might not allow hypertable conversion
 -- or you don't have permissions. It's OK to skip.
 
-SELECT create_hypertable('sales_daily', 'day', if_not_exists => TRUE);
-SELECT create_hypertable('labor_daily', 'day', if_not_exists => TRUE);
-SELECT create_hypertable('daily_kpis', 'day', if_not_exists => TRUE);
+-- TimescaleDB is optional. If it is installed, these can be enabled manually:
+-- SELECT create_hypertable('sales_daily', 'day', if_not_exists => TRUE);
+-- SELECT create_hypertable('labor_daily', 'day', if_not_exists => TRUE);
+-- SELECT create_hypertable('daily_kpis', 'day', if_not_exists => TRUE);
